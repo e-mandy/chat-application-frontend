@@ -33,6 +33,8 @@ interface ChatStateStore {
     image: string | ArrayBuffer | null;
     text: string | null;
   }) => void;
+  subscribeToMessage: () => void;
+  unsubscribeFromMessage: () => void;
 }
 
 export const useChatStore = create<ChatStateStore>((set, get) => ({
@@ -122,5 +124,35 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
       // @ts-expect-error On ne traite pas le type des erreurs pour cette version du projet.
       toast.error(error.response?.data?.message || "Something went wrong");
     }
+  },
+
+  subscribeToMessage: () => {
+    const { selectedUser, isSoundEnabled } = get();
+    if (!selectedUser) return;
+
+    const socket = useAuthStore.getState().socket;
+    socket.on("newMessage", (new_message: Message) => {
+      // Si le message qui a été envoyé n'est pas par l'utilisateur dont la conversation est ouverte actuellement, pas besoin de poursuivre l'écoute de l'événement.
+      const isMessageSentFromSelectedUser =
+        new_message.sender_id === selectedUser._id;
+      if (!isMessageSentFromSelectedUser) return;
+
+      const current_messages = get().messages;
+      set({ messages: [...current_messages, new_message] });
+
+      if (isSoundEnabled) {
+        const notificationSound = new Audio("/sounds/notification.mp3");
+
+        notificationSound.currentTime = 0;
+        notificationSound
+          .play()
+          .catch((e) => console.log("Audio play failed:", e));
+      }
+    });
+  },
+
+  unsubscribeFromMessage: () => {
+    const socket = useAuthStore.getState().socket;
+    socket.off("newMessage");
   },
 }));

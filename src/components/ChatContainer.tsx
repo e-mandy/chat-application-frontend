@@ -7,8 +7,14 @@ import MessageInput from "./MessageInput";
 import MessagesLoadingSkeleton from "./MessagesLoadingSkeleton";
 
 function ChatContainer() {
-  const { selectedUser, getMessagesByUserId, messages, isMessagesLoading } =
-    useChatStore();
+  const {
+    selectedUser,
+    getMessagesByUserId,
+    messages,
+    isMessagesLoading,
+    subscribeToMessage,
+    unsubscribeFromMessage,
+  } = useChatStore();
   const { authUser } = useAuthStore();
 
   const messageEndRef = useRef<null | HTMLDivElement>(null);
@@ -16,7 +22,15 @@ function ChatContainer() {
   useEffect(() => {
     if (!selectedUser) return;
     getMessagesByUserId(selectedUser?._id);
-  }, [selectedUser, getMessagesByUserId]);
+    subscribeToMessage();
+
+    return () => unsubscribeFromMessage();
+  }, [
+    selectedUser,
+    getMessagesByUserId,
+    subscribeToMessage,
+    unsubscribeFromMessage,
+  ]);
 
   useEffect(() => {
     if (messageEndRef.current) {
