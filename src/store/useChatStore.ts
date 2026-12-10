@@ -16,7 +16,7 @@ interface Message {
 interface ChatStateStore {
   allContacts: Array<User>;
   chats: Array<User>;
-  messages: Array<Message | any>;
+  messages: Array<Message>;
   activeTab: "chats" | "contacts";
   selectedUser: User | null;
   isUsersLoading: boolean;
@@ -29,10 +29,7 @@ interface ChatStateStore {
   getAllContact: () => void;
   getMyChatPatners: () => void;
   getMessagesByUserId: (user_id: string) => void;
-  sendMessage: (data: {
-    image: string | ArrayBuffer | null;
-    text: string | null;
-  }) => void;
+  sendMessage: (data: { image: string | null; text: string | null }) => void;
   subscribeToMessage: () => void;
   unsubscribeFromMessage: () => void;
 }
@@ -96,14 +93,17 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
   sendMessage: async (data) => {
     const { messages } = get();
     const authUser = useAuthStore.getState().authUser;
+    const { selectedUser } = get();
+
+    if (!authUser || !selectedUser) return;
 
     // Optimisation de l'envoie de message
     const temp_id = `temp-${Date.now()}`;
 
     const optimisticMessage = {
       _id: temp_id,
-      sender_id: authUser?._id,
-      receiver_id: get().selectedUser?._id,
+      sender_id: authUser._id,
+      receiver_id: selectedUser._id,
       text: data.text,
       image: data.image,
       createdAt: new Date().toISOString(),
@@ -131,6 +131,7 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
     if (!selectedUser) return;
 
     const socket = useAuthStore.getState().socket;
+    if (!socket) return;
     socket.on("newMessage", (new_message: Message) => {
       // Si le message qui a été envoyé n'est pas par l'utilisateur dont la conversation est ouverte actuellement, pas besoin de poursuivre l'écoute de l'événement.
       const isMessageSentFromSelectedUser =
@@ -153,6 +154,7 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
 
   unsubscribeFromMessage: () => {
     const socket = useAuthStore.getState().socket;
+    if (!socket || !socket.hasListeners("newMessage")) return;
     socket.off("newMessage");
   },
 }));

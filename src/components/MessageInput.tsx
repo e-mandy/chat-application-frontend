@@ -7,9 +7,7 @@ import { ImageIcon, SendIcon, XIcon } from "lucide-react";
 function MessageInput() {
   const { playRandomKeyStrokeSound } = useKeyboardSound();
   const [text, setText] = useState<string>("");
-  const [imagePreview, setImagePreview] = useState<ArrayBuffer | string | null>(
-    null,
-  );
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const fileInput = useRef<null | HTMLInputElement>(null);
 
@@ -41,7 +39,9 @@ function MessageInput() {
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
-    reader.onloadend = () => setImagePreview(reader.result);
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") setImagePreview(reader.result);
+    };
   };
 
   const removeImage = () => {
