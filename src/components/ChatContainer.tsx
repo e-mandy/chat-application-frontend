@@ -38,6 +38,8 @@ function ChatContainer() {
     }
   }, [messages]);
 
+  if (!selectedUser) return;
+
   return (
     <>
       <ChatHeader />

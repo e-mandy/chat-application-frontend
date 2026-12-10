@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
-import { io } from "socket.io-client";
+import { io, type Socket } from "socket.io-client";
 
 const BASE_URL =
   import.meta.env.MODE === "development" ? "http://localhost:3000" : "/";
@@ -25,7 +25,7 @@ interface AuthUserState {
   isSigningUp: boolean;
   isLoginIn: boolean;
   isCheckingAuth: boolean;
-  socket: any;
+  socket: null | Socket;
   onlineUsers: string[];
 
   checkAuth: () => void;
@@ -131,6 +131,6 @@ export const useAuthStore = create<AuthUserState>((set, get) => ({
   },
 
   disconnectSocket: () => {
-    if (get().socket?.connected) get().socket.disconnect();
+    if (get().socket?.connected) get().socket?.disconnect();
   },
 }));
