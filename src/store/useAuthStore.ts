@@ -14,6 +14,12 @@ export interface User {
   profile_pic: string;
 }
 
+export interface UserSignUpProps {
+  full_name: string;
+  email: string;
+  password: string;
+}
+
 interface AuthUserState {
   authUser?: User | null;
   isSigningUp: boolean;
@@ -23,7 +29,7 @@ interface AuthUserState {
   onlineUsers: string[];
 
   checkAuth: () => void;
-  signup: (data: User) => void;
+  signup: (data: UserSignUpProps) => void;
   login: (data: { email: string; password: string }) => void;
   logout: () => void;
   updateProfile: (data: ArrayBuffer | string) => void;
@@ -52,7 +58,7 @@ export const useAuthStore = create<AuthUserState>((set, get) => ({
     }
   },
 
-  signup: async (data: User) => {
+  signup: async (data: UserSignUpProps) => {
     set({ isSigningUp: true });
     try {
       const res = await axiosInstance.post("/auth/signup", data);
